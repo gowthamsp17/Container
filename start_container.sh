@@ -336,7 +336,7 @@ check_fs_format(){
 
 diskcheck(){
         disk_number=`cut -d "-" -f 2 <<< "$cont_name"`
-        disksVsFStypes=`lsblk -f |sed 's/├//g; s/─//g; s/└//g' | grep -iw cont${disk_number} | awk 'BEGIN{OFS=":"} {print $1,$2}'`
+        disksVsFStypes=`lsblk -f |sed 's/├//g; s/─//g; s/└//g; s/│//g' | grep -iw cont${disk_number} | awk 'BEGIN{OFS=":"} {print $1,$2}'`
         if [[ -z $disksVsFStypes ]] ; then
             logContainerandSas "$cont_name" "No available disk for $cont_name."
             exit 1;
