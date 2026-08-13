@@ -157,7 +157,7 @@ cpu_selector(){
     for (( ncount=$selected_numa; ncount<$numaCount; ncount++ ))
     do
       if  [[ $needed_cpu -le ${FINALAVLCPUCOUNTPERNUMA[$ncount]} ]]; then
-          CPUAFF=`cat /tmp/node$ncount  |awk -v end=$(($needed_cpu / 2)) 'BEGIN { ORS=" " };NR==1, NR==end {print $1,$2}'`
+          CPUAFF=`cat /tmp/node$ncount | tr -s ' \n' '\n' | grep -v '^$' | head -n $needed_cpu | tr '\n' ' '`
           logContainerandSas  $cont_name "CPU affinity set is '$CPUAFF'"
           return;
       fi
