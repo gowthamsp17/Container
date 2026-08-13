@@ -1,0 +1,13 @@
+arr1=("$@")
+i=1
+for arg in "${arr1[@]}"
+do
+if [ "$arg" == "/proc/meminfo" ]; then
+arg="/meminfo"
+fi
+arr2[i]=$arg
+i=$((i+1))
+done
+#echo New "${arr2[@]}"
+/usr/bin/awk "${arr2[@]}"
+

@@ -1,0 +1,11 @@
+#!/bin/bash
+########### SSHD & RSYSLOGD START #######################################
+/etc/init.d/ssh start
+/etc/init.d/rsyslog start
+########### CROND START  ######################################
+/etc/init.d/cron start
+########### PUPPET START ######################################
+/etc/init.d/puppet start
+########## WAZUH AGENT START  #######################################
+/etc/init.d/wazuh-agent start
+######################################################################

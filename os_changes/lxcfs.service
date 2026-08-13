@@ -1,0 +1,15 @@
+[Unit]
+Description=FUSE filesystem for Containers
+ConditionVirtualization=!container
+Documentation=man:lxcfs(1)
+
+[Service]
+ExecStart=/usr/local/zoho/bin/lxcfs /var/lib/lxcfs/
+KillMode=process
+Restart=on-failure
+ExecStopPost=/bin/bash -c '/root/container/util/lxcfs_stop_container.sh'
+Delegate=yes
+ExecReload=/bin/kill -USR1 $MAINPID
+
+[Install]
+WantedBy=multi-user.target

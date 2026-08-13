@@ -1,0 +1,16 @@
+[Unit]
+Description=Run fsck on container disk
+DefaultDependencies=no
+Conflicts=shutdown.target
+After=systemd-fsck-root.service local-fs-pre.target 
+Before=systemd-quotacheck.service shutdown.target network.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c '/root/container/util/contfsck.sh'
+TimeoutSec=0
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+

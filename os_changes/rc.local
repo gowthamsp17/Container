@@ -1,0 +1,19 @@
+#!/bin/bash
+########### SSHD & RSYSLOGD START #######################################
+/etc/init.d/sshd start
+/etc/init.d/rsyslog start
+########### CROND START  ######################################
+/etc/init.d/crond start
+########### PUPPET START ######################################
+/etc/init.d/puppet start
+########### TCP SERVER START ##################################
+/etc/init.d/xinetd start
+############# Start Mysql if exists ###########################
+if [ -d /home/sas/mysql/data ] ; then
+     su - sas -c "cd /home/sas/mysql ; bin/mysqld_safe &"
+fi
+############# Start Postgres if exists ###########################
+if [ -d /home/sas/postgres/data ] ; then
+   su - sas -c "cd /home/sas ; ./postgres/bin/pg_ctl -D postgres/data/ start &"
+fi
+######################################################################

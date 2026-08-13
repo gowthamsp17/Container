@@ -1,0 +1,12 @@
+Module=CONTAINER_SCRIPTS
+BuildLabel=CONTAINER_SCRIPTS_Jun_29_2026
+Build_Number=13829794
+Source_Changeset=240e5accadef36688639d5fab49aa93ef7a797c3
+BranchName=master
+BuildType=WEBHOST
+Build_Comment=Included datasafe related validation.
+Build_Date=29-06-26
+build-timestamp= 1782715036
+Current_Build_Url=https://build.zohocorp.com/zorro/container_scripts/webhost/master/Jun_29_2026
+JAVA_HOME=/usr/java/jdk1.7.0_25
+Milestone=CONTAINER_SCRIPTS_5.35.6

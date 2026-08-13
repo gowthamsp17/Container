@@ -1,0 +1,144 @@
+#!/bin/bash
+
+# ZContainers puppet  Init script for running the puppet client daemon
+#
+# description: Enables periodic system configuration checks through puppet.
+# processname: puppet
+# config: /etc/sysconfig/puppet
+
+# Source function library.
+. /lib/lsb/init-functions
+
+umask 022
+
+# Allow non-root users to check service status only
+if [ "$1" != "status" ] && [ "$EUID" -ne 0 ]; then
+    echo "Permission denied. Only root can $1 this service." >&2
+    echo "You can check only service status" >&2
+    exit 1
+fi
+
+[ -f /etc/default/puppet ] && . /etc/default/puppet
+puppetversion=`puppet --version |cut -c 1-3`
+if [[ $puppetversion > "3.8" ]];then
+  piddir=/var/run/puppetlabs
+else
+  piddir=/var/run/puppet
+fi
+pidfile="${piddir}/agent.pid"
+puppetd=/usr/bin/puppet
+pid=$(cat "$pidfile" 2> /dev/null)
+RETVAL=0
+
+PUPPET_OPTS="agent "
+
+start() {
+    echo -n $"Starting puppet agent: "
+    mkdir -p $piddir
+    start_daemon $daemonopts $puppetd ${PUPPET_OPTS} ${PUPPET_EXTRA_OPTS}
+    RETVAL=$?
+    echo
+        [ $RETVAL = 0 ] 
+        return $RETVAL
+}
+
+stop() {
+    echo -n $"Stopping puppet agent: "
+      if [ -n "${pid}" ]; then
+        kill -TERM $pid >/dev/null 2>&1
+        RETVAL=$?
+      fi
+    echo
+    [ $RETVAL = 0 ] && rm -f ${pidfile}
+    return $RETVAL
+}
+
+reload() {
+    echo -n $"Reloading puppet agent: "
+      if [ -n "${pid}" ]; then
+        kill -HUP $pid >/dev/null 2>&1
+        RETVAL=$?
+      else
+        RETVAL=0
+      fi
+    echo
+    return $RETVAL
+}
+
+rotate() {
+    echo -n $"Reopening log files for puppet agent: "
+    killproc $pidopts $puppetd -USR2
+    RETVAL=$?
+    echo
+    return $RETVAL
+}
+
+restart() {
+    stop
+    start
+}
+
+rh_status() {
+    base=puppet
+      if [ -n "${pid}" ]; then
+        if `ps -p $pid | grep $pid > /dev/null 2>&1`; then
+          echo "${base} (pid ${pid}) is running..."
+          RETVAL=0
+          return $RETVAL
+        fi
+      fi
+      if [ -f "${pidfile}" ] ; then
+        echo "${base} dead but pid file exists"
+        RETVAL=1
+        return $RETVAL
+      fi
+      echo "${base} is stopped"
+      RETVAL=3
+      return $RETVAL
+}
+
+rh_status_q() {
+    rh_status >/dev/null 2>&1
+}
+
+genconfig() {
+    echo -n $"Generate puppet agent configuration: "
+    $puppetd ${PUPPET_OPTS} ${PUPPET_EXTRA_OPTS} --genconfig
+}
+
+case "$1" in
+    start)
+        start
+    ;;
+    stop)
+        stop
+    ;;
+    restart)
+        restart
+    ;;
+    rotate)
+        rotate
+    ;;
+    reload|force-reload)
+        reload
+    ;;
+    condrestart|try-restart)
+        rh_status_q || exit 0
+        restart
+    ;;
+    status)
+        rh_status
+    ;;
+    once)
+        shift
+        $puppetd ${PUPPET_OPTS} --onetime ${PUPPET_EXTRA_OPTS} $@
+        ;;
+	genconfig)
+        genconfig
+	;;
+    *)
+        echo $"Usage: $0 {start|stop|status|restart|reload|force-reload|condrestart|rotate|once|genconfig}"
+        exit 1
+esac
+
+exit $RETVAL

@@ -1,0 +1,6 @@
+repo: 48462c43d2b89d2621f91d9347e5d226b142df49
+node: 98005c55b9333f1360d654e0b990507d6dfccb02
+branch: default
+latesttag: CONTAINER_SCRIPTS_5.35.2
+latesttagdistance: 1
+changessincelatesttag: 1
